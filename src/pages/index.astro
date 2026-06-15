@@ -1,0 +1,954 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Free Invoice Generator — Create & Download PDF Invoices Instantly | InstaInvoice';
+const description = 'Generate professional invoices for free in seconds. No signup required. Instant PDF download with no watermarks. Perfect for freelancers, contractors, and small businesses in the US.';
+
+// FAQ data for both rendering and JSON-LD
+const faqs = [
+  {
+    question: 'Is InstaInvoice really 100% free?',
+    answer: 'Yes, InstaInvoice is completely free to use with no hidden fees, no premium tiers, and no limits on the number of invoices you can create. There are no watermarks on your downloaded PDFs, and you never need to create an account or provide your email address.'
+  },
+  {
+    question: 'Is my invoice data private and secure?',
+    answer: 'Absolutely. InstaInvoice processes all data directly in your web browser using localStorage. Your invoice information — including business details, client names, and amounts — is never sent to or stored on any server. Only you have access to your data, and you can clear it at any time from your browser settings.'
+  },
+  {
+    question: 'Can I use InstaInvoice for my freelance business in the United States?',
+    answer: 'Yes! InstaInvoice is designed for US-based freelancers, independent contractors, consultants, and small business owners. It supports USD currency, customizable tax rates (for sales tax or other applicable taxes), and generates professional PDF invoices suitable for client billing, record-keeping, and tax documentation.'
+  },
+  {
+    question: 'What information should I include on a professional invoice?',
+    answer: 'A professional invoice should include: your business name and contact information, your client\'s name and address, a unique invoice number, the invoice date and payment due date, an itemized list of services or products with quantities and rates, subtotal, applicable tax, and the total amount due. InstaInvoice provides fields for all of these elements plus optional notes and payment terms.'
+  },
+  {
+    question: 'How do I download my invoice as a PDF?',
+    answer: 'After filling in your invoice details, simply click the "Download PDF" button. Your invoice will be instantly generated as a clean, professional PDF file and downloaded to your device. No signup, no email verification — just an instant, watermark-free PDF ready to send to your client.'
+  }
+];
+
+// JSON-LD FAQPage schema
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(faq => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.answer
+    }
+  }))
+};
+
+// WebApplication schema
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'InstaInvoice',
+  description: 'Free online invoice generator with instant PDF download. No signup required.',
+  url: 'https://instainvoice.vercel.app',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD'
+  }
+};
+---
+
+<Layout title={title} description={description}>
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+
+  <main>
+    <!-- Hero Section -->
+    <section class="pt-8 sm:pt-12 pb-6 px-4 sm:px-6 lg:px-8" id="hero">
+      <div class="max-w-5xl mx-auto text-center animate-fade-in-up">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 text-xs font-medium mb-6 border border-indigo-100 dark:border-indigo-900/50">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+          100% Free · No Signup · No Watermarks
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4">
+          <span class="gradient-text">Free Invoice Generator</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+          Create professional invoices in seconds and download them as clean PDF files. 
+          No account needed — your data stays private in your browser.
+        </p>
+      </div>
+    </section>
+
+    <!-- Ad Container: Top Banner (CLS-safe) -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+      <div class="ad-container" id="ad-top-banner" aria-hidden="true">
+        <!-- Future AdSense Banner: 728x90 Leaderboard -->
+      </div>
+    </div>
+
+    <!-- Invoice Tool Section -->
+    <section class="px-4 sm:px-6 lg:px-8 pb-12" id="invoice-tool">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- LEFT: Invoice Form -->
+          <div class="glass-card p-6 animate-fade-in-up" id="invoice-form-card">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                Invoice Details
+              </h2>
+              <button id="btn-clear-form" class="btn-danger" type="button" title="Clear all fields">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                Clear
+              </button>
+            </div>
+
+            <form id="invoice-form" class="space-y-5" autocomplete="off">
+              <!-- Your Business Info -->
+              <fieldset class="space-y-3">
+                <legend class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Your Business</legend>
+                <input type="text" id="from-name" class="input-field" placeholder="Business / Your Name" />
+                <input type="email" id="from-email" class="input-field" placeholder="Email Address" />
+                <textarea id="from-address" class="input-field" rows="2" placeholder="Address (Street, City, State, ZIP)"></textarea>
+              </fieldset>
+
+              <!-- Client Info -->
+              <fieldset class="space-y-3">
+                <legend class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Bill To</legend>
+                <input type="text" id="to-name" class="input-field" placeholder="Client Name / Company" />
+                <input type="email" id="to-email" class="input-field" placeholder="Client Email" />
+                <textarea id="to-address" class="input-field" rows="2" placeholder="Client Address"></textarea>
+              </fieldset>
+
+              <!-- Invoice Meta -->
+              <fieldset class="space-y-3">
+                <legend class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Invoice Info</legend>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="invoice-number" class="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Invoice #</label>
+                    <input type="text" id="invoice-number" class="input-field" placeholder="INV-001" />
+                  </div>
+                  <div>
+                    <label for="invoice-date" class="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Date</label>
+                    <input type="date" id="invoice-date" class="input-field" />
+                  </div>
+                  <div>
+                    <label for="due-date" class="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Due Date</label>
+                    <input type="date" id="due-date" class="input-field" />
+                  </div>
+                  <div>
+                    <label for="currency" class="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Currency</label>
+                    <select id="currency" class="input-field">
+                      <option value="$">USD ($)</option>
+                      <option value="€">EUR (€)</option>
+                      <option value="£">GBP (£)</option>
+                      <option value="¥">JPY (¥)</option>
+                      <option value="₹">INR (₹)</option>
+                      <option value="C$">CAD (C$)</option>
+                      <option value="A$">AUD (A$)</option>
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Line Items -->
+              <fieldset>
+                <legend class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Line Items</legend>
+                <div id="line-items-container" class="space-y-3">
+                  <!-- Line items will be rendered by JS -->
+                </div>
+                <button type="button" id="btn-add-item" class="btn-secondary w-full mt-3">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                  Add Line Item
+                </button>
+              </fieldset>
+
+              <!-- Tax & Discount -->
+              <fieldset class="space-y-3">
+                <legend class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Tax & Discount</legend>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="tax-rate" class="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Tax Rate (%)</label>
+                    <input type="number" id="tax-rate" class="input-field" placeholder="0" min="0" max="100" step="0.01" />
+                  </div>
+                  <div>
+                    <label for="discount" class="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Discount ($)</label>
+                    <input type="number" id="discount" class="input-field" placeholder="0" min="0" step="0.01" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Notes & Payment Terms -->
+              <fieldset class="space-y-3">
+                <legend class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Notes & Payment</legend>
+                <textarea id="notes" class="input-field" rows="2" placeholder="Additional notes (e.g., Thank you for your business!)"></textarea>
+                <input type="text" id="payment-terms" class="input-field" placeholder="Payment Terms (e.g., Net 30, PayPal, Bank Transfer)" />
+              </fieldset>
+            </form>
+          </div>
+
+          <!-- RIGHT: Invoice Preview + Actions -->
+          <div class="space-y-4 animate-fade-in-up" style="animation-delay: 0.15s;">
+            <!-- Action Buttons -->
+            <div class="flex gap-3">
+              <button id="btn-download-pdf" class="btn-primary flex-1" type="button">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                Download PDF
+              </button>
+              <button id="btn-print" class="btn-secondary" type="button" title="Print invoice">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+              </button>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="glass-card p-0 overflow-hidden" id="preview-card">
+              <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 min-h-[600px]" id="invoice-preview">
+                <!-- Invoice preview content rendered by JS -->
+                <div class="text-center text-gray-400 dark:text-gray-600 py-20">
+                  <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <p class="text-sm">Start filling in the form to see your invoice preview</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Ad Container: Mid-content (CLS-safe) -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 my-8">
+      <div class="ad-container" id="ad-mid-content" style="min-height: 250px;" aria-hidden="true">
+        <!-- Future AdSense Banner: 300x250 Medium Rectangle -->
+      </div>
+    </div>
+
+    <!-- Content Section: How It Works (SEO Content — 600+ words) -->
+    <section class="px-4 sm:px-6 lg:px-8 py-12" id="how-it-works">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8">
+          How to Create a Free Invoice Online
+        </h2>
+
+        <div class="prose prose-lg max-w-none text-gray-600 dark:text-gray-400 space-y-4 leading-relaxed">
+          <p>
+            Creating professional invoices shouldn't require expensive software, complicated account setups, or mandatory email signups. InstaInvoice is a <strong>free invoice generator</strong> designed specifically for freelancers, independent contractors, consultants, and small business owners who need to create clean, professional invoices quickly and easily — without any barriers.
+          </p>
+
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mt-8 mb-3">Why Use a Free Online Invoice Generator?</h3>
+          <p>
+            Whether you're a graphic designer billing a new client, a freelance writer submitting an invoice for a completed article, or a handyman charging for a repair job, having a reliable invoicing tool is essential for getting paid on time. Traditional accounting software like QuickBooks or FreshBooks can cost anywhere from $15 to $50 per month — an unnecessary expense when all you need is a simple way to generate a professional PDF invoice.
+          </p>
+          <p>
+            InstaInvoice eliminates that cost entirely. Our free invoice maker lets you create unlimited invoices with no restrictions, no watermarks, and no premium upsells. You fill in your details, preview the invoice in real-time, and download a polished PDF — all within seconds.
+          </p>
+
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mt-8 mb-3">Step-by-Step: How InstaInvoice Works</h3>
+          <p>
+            Using InstaInvoice is straightforward and takes less than two minutes:
+          </p>
+          <ol class="list-decimal list-inside space-y-2 ml-2">
+            <li><strong>Enter your business information</strong> — Add your company or personal name, email address, and mailing address. This appears as the sender on your invoice.</li>
+            <li><strong>Add your client's details</strong> — Enter your client's name, email, and billing address. This identifies who the invoice is being sent to.</li>
+            <li><strong>Set invoice metadata</strong> — Choose a unique invoice number (e.g., INV-001), set the invoice date, payment due date, and select your preferred currency (USD is the default).</li>
+            <li><strong>Add line items</strong> — List each product or service you provided, along with the quantity, unit price, and calculated amount. You can add as many line items as needed.</li>
+            <li><strong>Configure tax and discounts</strong> — Apply a tax rate (such as your state's sales tax) and any applicable discounts. The totals are calculated automatically.</li>
+            <li><strong>Download your PDF</strong> — Click "Download PDF" and your invoice will be generated instantly as a clean, professional PDF file with no watermarks.</li>
+          </ol>
+
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mt-8 mb-3">Key Features That Set InstaInvoice Apart</h3>
+          <p>
+            There are dozens of invoice generators online, but most of them suffer from the same frustrating problems: they force you to create an account, add ugly watermarks to the free version, or bury the download button behind a paywall. InstaInvoice was built differently:
+          </p>
+          <ul class="list-disc list-inside space-y-2 ml-2">
+            <li><strong>Zero Signup Required</strong> — No accounts, no email verification, no passwords. Just open the page and start creating your invoice immediately.</li>
+            <li><strong>100% Browser-Based Privacy</strong> — All your data is processed and stored locally in your browser using localStorage. Nothing is ever sent to a server, which means your sensitive financial information stays completely private.</li>
+            <li><strong>Professional, Watermark-Free PDFs</strong> — Every invoice you download looks clean and professional, with no branding or watermarks from our tool. Your clients will see only your business information.</li>
+            <li><strong>Auto-Save Progress</strong> — Your work is automatically saved in your browser. If you accidentally close the tab or refresh the page, your data will still be there when you return.</li>
+            <li><strong>Mobile-Responsive Design</strong> — Create invoices from your phone, tablet, or desktop computer. The interface adapts seamlessly to any screen size.</li>
+            <li><strong>Dark Mode Support</strong> — Reduce eye strain with our built-in dark mode. Toggle it with the moon icon in the header or press the "D" key on your keyboard.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mt-8 mb-3">Who Is InstaInvoice For?</h3>
+          <p>
+            InstaInvoice is ideal for anyone in the United States (and beyond) who needs to generate invoices quickly and professionally:
+          </p>
+          <ul class="list-disc list-inside space-y-2 ml-2">
+            <li><strong>Freelancers</strong> — Graphic designers, web developers, writers, photographers, and other creative professionals.</li>
+            <li><strong>Independent Contractors</strong> — Electricians, plumbers, cleaners, tutors, and service providers of all kinds.</li>
+            <li><strong>Small Business Owners</strong> — Sole proprietors and micro-businesses that don't need full accounting software.</li>
+            <li><strong>Gig Workers</strong> — Uber drivers, DoorDash delivery partners, Fiverr sellers, and Upwork freelancers who need documentation for tax filing.</li>
+            <li><strong>Consultants</strong> — Business consultants, marketing strategists, and coaches who bill hourly or per-project.</li>
+          </ul>
+
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mt-8 mb-3">Tips for Creating Effective Invoices</h3>
+          <p>
+            A well-crafted invoice not only helps you get paid faster but also projects professionalism. Here are some best practices:
+          </p>
+          <ul class="list-disc list-inside space-y-2 ml-2">
+            <li>Always use a unique, sequential invoice number for easy tracking and tax record-keeping.</li>
+            <li>Clearly state your payment terms (e.g., "Net 30" means payment is due within 30 days).</li>
+            <li>Include detailed descriptions of each line item so your client knows exactly what they're paying for.</li>
+            <li>Add a polite thank-you note in the notes section to build client relationships.</li>
+            <li>Send your invoice promptly — the sooner you invoice, the sooner you get paid.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="px-4 sm:px-6 lg:px-8 py-12 bg-gray-50/50 dark:bg-slate-900/30" id="faq">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">
+          Frequently Asked Questions
+        </h2>
+        <div class="space-y-3" id="faq-list">
+          {faqs.map((faq, index) => (
+            <div class="faq-item glass-card p-0 overflow-hidden">
+              <details>
+                <summary class="flex items-center justify-between p-5 cursor-pointer hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                  <span class="font-semibold text-gray-800 dark:text-white text-left pr-4">{faq.question}</span>
+                  <svg class="faq-chevron w-5 h-5 text-gray-400 dark:text-gray-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </summary>
+                <div class="px-5 pb-5 text-gray-600 dark:text-gray-400 leading-relaxed">
+                  {faq.answer}
+                </div>
+              </details>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Ad Container: Bottom Banner (CLS-safe) -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 my-8">
+      <div class="ad-container" id="ad-bottom-banner" aria-hidden="true">
+        <!-- Future AdSense Banner: 728x90 Leaderboard -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Invoice Generator Client-Side JavaScript -->
+  <script>
+    import { jsPDF } from 'jspdf';
+
+    // ============================================
+    // State Management
+    // ============================================
+    interface LineItem {
+      description: string;
+      quantity: number;
+      rate: number;
+    }
+
+    interface InvoiceData {
+      fromName: string;
+      fromEmail: string;
+      fromAddress: string;
+      toName: string;
+      toEmail: string;
+      toAddress: string;
+      invoiceNumber: string;
+      invoiceDate: string;
+      dueDate: string;
+      currency: string;
+      lineItems: LineItem[];
+      taxRate: number;
+      discount: number;
+      notes: string;
+      paymentTerms: string;
+    }
+
+    const STORAGE_KEY = 'instainvoice_data';
+
+    function getDefaultData(): InvoiceData {
+      const today = new Date();
+      const dueDate = new Date(today);
+      dueDate.setDate(dueDate.getDate() + 30);
+      
+      return {
+        fromName: '',
+        fromEmail: '',
+        fromAddress: '',
+        toName: '',
+        toEmail: '',
+        toAddress: '',
+        invoiceNumber: 'INV-001',
+        invoiceDate: today.toISOString().split('T')[0],
+        dueDate: dueDate.toISOString().split('T')[0],
+        currency: '$',
+        lineItems: [{ description: '', quantity: 1, rate: 0 }],
+        taxRate: 0,
+        discount: 0,
+        notes: '',
+        paymentTerms: 'Net 30'
+      };
+    }
+
+    function loadData(): InvoiceData {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          return { ...getDefaultData(), ...parsed };
+        }
+      } catch (e) { /* ignore */ }
+      return getDefaultData();
+    }
+
+    function saveData(data: InvoiceData): void {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) { /* ignore */ }
+    }
+
+    let invoiceData = loadData();
+
+    // ============================================
+    // DOM Helpers
+    // ============================================
+    const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
+    const $$ = (sel: string) => document.querySelectorAll(sel);
+
+    // ============================================
+    // Render Line Items
+    // ============================================
+    function renderLineItems(): void {
+      const container = $('#line-items-container');
+      if (!container) return;
+
+      container.innerHTML = invoiceData.lineItems.map((item, index) => `
+        <div class="flex gap-2 items-start animate-slide-in" data-index="${index}">
+          <div class="flex-1">
+            <input type="text" class="input-field line-desc" data-index="${index}" 
+              placeholder="Description" value="${escapeHtml(item.description)}" />
+          </div>
+          <div class="w-16">
+            <input type="number" class="input-field line-qty" data-index="${index}" 
+              placeholder="Qty" min="0" step="1" value="${item.quantity || ''}" />
+          </div>
+          <div class="w-24">
+            <input type="number" class="input-field line-rate" data-index="${index}" 
+              placeholder="Rate" min="0" step="0.01" value="${item.rate || ''}" />
+          </div>
+          <div class="w-24 flex items-center">
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300 w-full text-right pr-1">
+              ${invoiceData.currency}${(item.quantity * item.rate).toFixed(2)}
+            </span>
+          </div>
+          <button type="button" class="btn-remove-item flex-shrink-0 w-8 h-9 flex items-center justify-center rounded-lg text-red-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors" data-index="${index}" title="Remove item" ${invoiceData.lineItems.length <= 1 ? 'disabled style="opacity:0.3;pointer-events:none"' : ''}>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+      `).join('');
+
+      // Attach listeners
+      container.querySelectorAll('.line-desc').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const idx = parseInt((e.target as HTMLElement).dataset.index || '0');
+          invoiceData.lineItems[idx].description = (e.target as HTMLInputElement).value;
+          saveAndUpdate();
+        });
+      });
+      container.querySelectorAll('.line-qty').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const idx = parseInt((e.target as HTMLElement).dataset.index || '0');
+          invoiceData.lineItems[idx].quantity = parseFloat((e.target as HTMLInputElement).value) || 0;
+          saveAndUpdate();
+        });
+      });
+      container.querySelectorAll('.line-rate').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const idx = parseInt((e.target as HTMLElement).dataset.index || '0');
+          invoiceData.lineItems[idx].rate = parseFloat((e.target as HTMLInputElement).value) || 0;
+          saveAndUpdate();
+        });
+      });
+      container.querySelectorAll('.btn-remove-item').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const idx = parseInt((e.currentTarget as HTMLElement).dataset.index || '0');
+          if (invoiceData.lineItems.length > 1) {
+            invoiceData.lineItems.splice(idx, 1);
+            saveAndUpdate();
+            renderLineItems();
+          }
+        });
+      });
+    }
+
+    // ============================================
+    // Render Preview
+    // ============================================
+    function renderPreview(): void {
+      const preview = $('#invoice-preview');
+      if (!preview) return;
+
+      const subtotal = invoiceData.lineItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
+      const taxAmount = subtotal * (invoiceData.taxRate / 100);
+      const discountAmount = invoiceData.discount || 0;
+      const total = subtotal + taxAmount - discountAmount;
+      const curr = invoiceData.currency;
+
+      const hasContent = invoiceData.fromName || invoiceData.toName || invoiceData.lineItems.some(i => i.description);
+
+      if (!hasContent) {
+        preview.innerHTML = `
+          <div class="text-center text-gray-400 dark:text-gray-600 py-20">
+            <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p class="text-sm">Start filling in the form to see your invoice preview</p>
+          </div>
+        `;
+        return;
+      }
+
+      preview.innerHTML = `
+        <div style="font-family: 'Helvetica', 'Arial', sans-serif; color: #1e293b; font-size: 13px; line-height: 1.5;">
+          <!-- Header -->
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 2px solid #6366f1;">
+            <div>
+              <h3 style="font-size: 22px; font-weight: 800; color: #6366f1; margin: 0 0 4px 0; letter-spacing: -0.5px;">INVOICE</h3>
+              <p style="color: #64748b; margin: 0; font-size: 12px;">${escapeHtml(invoiceData.invoiceNumber)}</p>
+            </div>
+            <div style="text-align: right;">
+              <p style="font-weight: 700; font-size: 15px; margin: 0; color: #1e293b;">${escapeHtml(invoiceData.fromName) || 'Your Business Name'}</p>
+              ${invoiceData.fromEmail ? `<p style="color: #64748b; margin: 2px 0 0 0; font-size: 12px;">${escapeHtml(invoiceData.fromEmail)}</p>` : ''}
+              ${invoiceData.fromAddress ? `<p style="color: #64748b; margin: 2px 0 0 0; font-size: 12px; white-space: pre-line;">${escapeHtml(invoiceData.fromAddress)}</p>` : ''}
+            </div>
+          </div>
+
+          <!-- Bill To & Dates -->
+          <div style="display: flex; justify-content: space-between; margin-bottom: 28px;">
+            <div>
+              <p style="font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 6px 0;">Bill To</p>
+              <p style="font-weight: 600; margin: 0; color: #1e293b;">${escapeHtml(invoiceData.toName) || 'Client Name'}</p>
+              ${invoiceData.toEmail ? `<p style="color: #64748b; margin: 2px 0 0 0; font-size: 12px;">${escapeHtml(invoiceData.toEmail)}</p>` : ''}
+              ${invoiceData.toAddress ? `<p style="color: #64748b; margin: 2px 0 0 0; font-size: 12px; white-space: pre-line;">${escapeHtml(invoiceData.toAddress)}</p>` : ''}
+            </div>
+            <div style="text-align: right;">
+              <div style="margin-bottom: 8px;">
+                <p style="font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin: 0;">Date</p>
+                <p style="margin: 2px 0 0 0; font-weight: 500;">${formatDate(invoiceData.invoiceDate)}</p>
+              </div>
+              <div>
+                <p style="font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin: 0;">Due Date</p>
+                <p style="margin: 2px 0 0 0; font-weight: 500;">${formatDate(invoiceData.dueDate)}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Items Table -->
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
+            <thead>
+              <tr style="border-bottom: 2px solid #e2e8f0;">
+                <th style="text-align: left; padding: 8px 0; font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">Description</th>
+                <th style="text-align: center; padding: 8px 0; font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; width: 60px;">Qty</th>
+                <th style="text-align: right; padding: 8px 0; font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; width: 80px;">Rate</th>
+                <th style="text-align: right; padding: 8px 0; font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; width: 90px;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${invoiceData.lineItems.map(item => `
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="padding: 10px 0; color: #334155;">${escapeHtml(item.description) || '—'}</td>
+                  <td style="text-align: center; padding: 10px 0; color: #64748b;">${item.quantity}</td>
+                  <td style="text-align: right; padding: 10px 0; color: #64748b;">${curr}${item.rate.toFixed(2)}</td>
+                  <td style="text-align: right; padding: 10px 0; font-weight: 600; color: #1e293b;">${curr}${(item.quantity * item.rate).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <!-- Totals -->
+          <div style="display: flex; justify-content: flex-end;">
+            <div style="width: 220px;">
+              <div style="display: flex; justify-content: space-between; padding: 6px 0; color: #64748b;">
+                <span>Subtotal</span>
+                <span style="font-weight: 500;">${curr}${subtotal.toFixed(2)}</span>
+              </div>
+              ${invoiceData.taxRate > 0 ? `
+              <div style="display: flex; justify-content: space-between; padding: 6px 0; color: #64748b;">
+                <span>Tax (${invoiceData.taxRate}%)</span>
+                <span style="font-weight: 500;">${curr}${taxAmount.toFixed(2)}</span>
+              </div>` : ''}
+              ${discountAmount > 0 ? `
+              <div style="display: flex; justify-content: space-between; padding: 6px 0; color: #ef4444;">
+                <span>Discount</span>
+                <span style="font-weight: 500;">-${curr}${discountAmount.toFixed(2)}</span>
+              </div>` : ''}
+              <div style="display: flex; justify-content: space-between; padding: 10px 0; margin-top: 6px; border-top: 2px solid #6366f1; font-size: 16px; font-weight: 700; color: #1e293b;">
+                <span>Total</span>
+                <span>${curr}${total.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes & Payment Terms -->
+          ${invoiceData.notes || invoiceData.paymentTerms ? `
+          <div style="margin-top: 28px; padding-top: 16px; border-top: 1px solid #f1f5f9;">
+            ${invoiceData.notes ? `
+            <div style="margin-bottom: 8px;">
+              <p style="font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px 0;">Notes</p>
+              <p style="color: #64748b; margin: 0; white-space: pre-line; font-size: 12px;">${escapeHtml(invoiceData.notes)}</p>
+            </div>` : ''}
+            ${invoiceData.paymentTerms ? `
+            <div>
+              <p style="font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px 0;">Payment Terms</p>
+              <p style="color: #64748b; margin: 0; font-size: 12px;">${escapeHtml(invoiceData.paymentTerms)}</p>
+            </div>` : ''}
+          </div>` : ''}
+        </div>
+      `;
+    }
+
+    // ============================================
+    // Helpers
+    // ============================================
+    function escapeHtml(str: string): string {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatDate(dateStr: string): string {
+      if (!dateStr) return '—';
+      try {
+        const d = new Date(dateStr + 'T00:00:00');
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      } catch {
+        return dateStr;
+      }
+    }
+
+    function saveAndUpdate(): void {
+      saveData(invoiceData);
+      renderPreview();
+      // Update line item amounts without full re-render
+      document.querySelectorAll('.line-qty, .line-rate').forEach(() => {});
+    }
+
+    // ============================================
+    // PDF Generation
+    // ============================================
+    function generatePDF(): void {
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      const contentWidth = pageWidth - margin * 2;
+      let y = margin;
+      const curr = invoiceData.currency;
+
+      // Colors
+      const brandColor: [number, number, number] = [99, 102, 241];
+      const darkText: [number, number, number] = [30, 41, 59];
+      const grayText: [number, number, number] = [100, 116, 139];
+      const lightGray: [number, number, number] = [148, 163, 184];
+
+      // Header
+      doc.setFontSize(22);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...brandColor);
+      doc.text('INVOICE', margin, y + 7);
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...grayText);
+      doc.text(invoiceData.invoiceNumber, margin, y + 13);
+
+      // From info (right aligned)
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...darkText);
+      doc.text(invoiceData.fromName || 'Your Business Name', pageWidth - margin, y + 7, { align: 'right' });
+      
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...grayText);
+      let fromY = y + 13;
+      if (invoiceData.fromEmail) {
+        doc.text(invoiceData.fromEmail, pageWidth - margin, fromY, { align: 'right' });
+        fromY += 4.5;
+      }
+      if (invoiceData.fromAddress) {
+        const addrLines = invoiceData.fromAddress.split('\n');
+        addrLines.forEach(line => {
+          doc.text(line.trim(), pageWidth - margin, fromY, { align: 'right' });
+          fromY += 4.5;
+        });
+      }
+
+      // Brand line
+      y = Math.max(fromY, y + 20) + 4;
+      doc.setDrawColor(...brandColor);
+      doc.setLineWidth(0.8);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 12;
+
+      // Bill To & Dates
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...lightGray);
+      doc.text('BILL TO', margin, y);
+      doc.text('DATE', pageWidth - margin - 40, y);
+      y += 6;
+
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...darkText);
+      doc.text(invoiceData.toName || 'Client Name', margin, y);
+      
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(formatDate(invoiceData.invoiceDate), pageWidth - margin - 40, y);
+
+      let billY = y + 5;
+      doc.setFontSize(9);
+      doc.setTextColor(...grayText);
+      if (invoiceData.toEmail) {
+        doc.text(invoiceData.toEmail, margin, billY);
+        billY += 4.5;
+      }
+      if (invoiceData.toAddress) {
+        invoiceData.toAddress.split('\n').forEach(line => {
+          doc.text(line.trim(), margin, billY);
+          billY += 4.5;
+        });
+      }
+
+      // Due date
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...lightGray);
+      doc.text('DUE DATE', pageWidth - margin - 40, y + 7);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...darkText);
+      doc.text(formatDate(invoiceData.dueDate), pageWidth - margin - 40, y + 12);
+
+      y = Math.max(billY, y + 18) + 8;
+
+      // Table Header
+      doc.setFillColor(248, 250, 252);
+      doc.rect(margin, y - 3, contentWidth, 10, 'F');
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...lightGray);
+      doc.text('DESCRIPTION', margin + 3, y + 3);
+      doc.text('QTY', margin + contentWidth * 0.55, y + 3);
+      doc.text('RATE', margin + contentWidth * 0.68, y + 3);
+      doc.text('AMOUNT', pageWidth - margin - 3, y + 3, { align: 'right' });
+
+      y += 12;
+
+      // Table Rows
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      invoiceData.lineItems.forEach(item => {
+        doc.setTextColor(...darkText);
+        doc.text(item.description || '—', margin + 3, y);
+        doc.setTextColor(...grayText);
+        doc.text(item.quantity.toString(), margin + contentWidth * 0.55, y);
+        doc.text(`${curr}${item.rate.toFixed(2)}`, margin + contentWidth * 0.68, y);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...darkText);
+        doc.text(`${curr}${(item.quantity * item.rate).toFixed(2)}`, pageWidth - margin - 3, y, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+
+        // Row separator
+        y += 3;
+        doc.setDrawColor(241, 245, 249);
+        doc.setLineWidth(0.3);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 8;
+      });
+
+      // Totals
+      const subtotal = invoiceData.lineItems.reduce((s, i) => s + i.quantity * i.rate, 0);
+      const tax = subtotal * (invoiceData.taxRate / 100);
+      const disc = invoiceData.discount || 0;
+      const total = subtotal + tax - disc;
+
+      const totalsX = pageWidth - margin - 55;
+      y += 4;
+      
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...grayText);
+      doc.text('Subtotal', totalsX, y);
+      doc.text(`${curr}${subtotal.toFixed(2)}`, pageWidth - margin - 3, y, { align: 'right' });
+      y += 6;
+
+      if (invoiceData.taxRate > 0) {
+        doc.text(`Tax (${invoiceData.taxRate}%)`, totalsX, y);
+        doc.text(`${curr}${tax.toFixed(2)}`, pageWidth - margin - 3, y, { align: 'right' });
+        y += 6;
+      }
+
+      if (disc > 0) {
+        doc.setTextColor(239, 68, 68);
+        doc.text('Discount', totalsX, y);
+        doc.text(`-${curr}${disc.toFixed(2)}`, pageWidth - margin - 3, y, { align: 'right' });
+        doc.setTextColor(...grayText);
+        y += 6;
+      }
+
+      // Total line
+      y += 2;
+      doc.setDrawColor(...brandColor);
+      doc.setLineWidth(0.8);
+      doc.line(totalsX - 5, y, pageWidth - margin, y);
+      y += 8;
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...darkText);
+      doc.text('Total', totalsX, y);
+      doc.text(`${curr}${total.toFixed(2)}`, pageWidth - margin - 3, y, { align: 'right' });
+
+      // Notes & Payment Terms
+      y += 16;
+      if (invoiceData.notes) {
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...lightGray);
+        doc.text('NOTES', margin, y);
+        y += 5;
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(...grayText);
+        const noteLines = doc.splitTextToSize(invoiceData.notes, contentWidth * 0.6);
+        doc.text(noteLines, margin, y);
+        y += noteLines.length * 4.5 + 4;
+      }
+
+      if (invoiceData.paymentTerms) {
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...lightGray);
+        doc.text('PAYMENT TERMS', margin, y);
+        y += 5;
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(...grayText);
+        doc.text(invoiceData.paymentTerms, margin, y);
+      }
+
+      // Save
+      const filename = `invoice_${invoiceData.invoiceNumber.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+      doc.save(filename);
+    }
+
+    // ============================================
+    // Initialize
+    // ============================================
+    function init(): void {
+      // Populate form fields from saved data
+      const fields: [string, keyof InvoiceData][] = [
+        ['#from-name', 'fromName'],
+        ['#from-email', 'fromEmail'],
+        ['#from-address', 'fromAddress'],
+        ['#to-name', 'toName'],
+        ['#to-email', 'toEmail'],
+        ['#to-address', 'toAddress'],
+        ['#invoice-number', 'invoiceNumber'],
+        ['#invoice-date', 'invoiceDate'],
+        ['#due-date', 'dueDate'],
+        ['#currency', 'currency'],
+        ['#tax-rate', 'taxRate'],
+        ['#discount', 'discount'],
+        ['#notes', 'notes'],
+        ['#payment-terms', 'paymentTerms'],
+      ];
+
+      fields.forEach(([selector, key]) => {
+        const el = $(selector) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+        if (el) {
+          const val = invoiceData[key];
+          el.value = val !== undefined && val !== null ? String(val) : '';
+          
+          el.addEventListener('input', () => {
+            const newVal = el.value;
+            if (typeof invoiceData[key] === 'number') {
+              (invoiceData as any)[key] = parseFloat(newVal) || 0;
+            } else {
+              (invoiceData as any)[key] = newVal;
+            }
+            saveAndUpdate();
+          });
+
+          // Also listen to change for select elements
+          if (el.tagName === 'SELECT') {
+            el.addEventListener('change', () => {
+              (invoiceData as any)[key] = el.value;
+              saveAndUpdate();
+              renderLineItems(); // Re-render to update currency symbols
+            });
+          }
+        }
+      });
+
+      // Render line items and preview
+      renderLineItems();
+      renderPreview();
+
+      // Add item button
+      const addBtn = $('#btn-add-item');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          invoiceData.lineItems.push({ description: '', quantity: 1, rate: 0 });
+          saveData(invoiceData);
+          renderLineItems();
+          renderPreview();
+        });
+      }
+
+      // Download PDF button
+      const downloadBtn = $('#btn-download-pdf');
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', generatePDF);
+      }
+
+      // Print button
+      const printBtn = $('#btn-print');
+      if (printBtn) {
+        printBtn.addEventListener('click', () => window.print());
+      }
+
+      // Clear form button
+      const clearBtn = $('#btn-clear-form');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          if (confirm('Are you sure you want to clear all invoice data?')) {
+            invoiceData = getDefaultData();
+            saveData(invoiceData);
+            // Re-populate form
+            fields.forEach(([selector, key]) => {
+              const el = $(selector) as HTMLInputElement | null;
+              if (el) {
+                const val = invoiceData[key];
+                el.value = val !== undefined && val !== null ? String(val) : '';
+              }
+            });
+            renderLineItems();
+            renderPreview();
+          }
+        });
+      }
+    }
+
+    // Run on DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</Layout>

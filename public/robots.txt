@@ -1,0 +1,8 @@
+# InstaInvoice — robots.txt
+# https://instainvoice.vercel.app
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://instainvoice.vercel.app/sitemap-index.xml
